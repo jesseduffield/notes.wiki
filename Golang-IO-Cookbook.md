@@ -29,7 +29,9 @@ There are a couple of benefits to the streamed approach:
 1. Because we're only siphoning the data through a small transfer buffer, there's no need to load the entire source file into memory
 2. You don't need to wait for the whole file to be read before you can start encrypting it. As soon as you've read some data into the transfer buffer, you can start writing that to the destination file.
 
-What is an io.Reader? io.Reader is an interface with a single method, the Read method:
+### io.Reader
+
+What is io.Reader? io.Reader is an interface with a single method, the Read method:
 
 ```
 type Reader interface {
@@ -48,7 +50,9 @@ There are two approaches that can be taken by a reader if an error occurs after 
 
 The second option satisfies the Go convention, but the first option is still considered valid (and in my opinion is easier to implement)
 
-What as an io.Writer? io.Writer has a similarly simple interface to io.Reader
+### io.Writer
+
+What is io.Writer? io.Writer has a similarly simple interface to io.Reader
 
 ```
 type Writer interface {
