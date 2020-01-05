@@ -429,6 +429,6 @@ func main() {
 
 Hard to read, but this is really just the same structure as our io.Pipe example but with io.TeeReader added in to additionally write the upcased text to the terminal.
 
-## Closing Statement
+## Thanks For Reading!
 
 Hopefully this has as informative for you reading it as it was for me writing it. In the course of writing this I've developed stronger intuitions about the anatomy of streaming and I hope this can become a useful reference for when some bizarre requirement pops up in the context of IO streaming. Thanks for reading!
