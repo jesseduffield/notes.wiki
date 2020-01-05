@@ -278,6 +278,8 @@ func main() {
 
 What if we wanted to uppercase and bangify the text along the way? We could wrap our reader in UpcaseReader and BangReader. Or we could wrap our writer in UpcaseWriter and BangWriter. Or we could do a mix of the two. Whatever combination we choose, we get the exact same output.
 
+First approach: 
+
 ![](https://i.imgur.com/jwDGigG.png)
 
 ```go
@@ -292,6 +294,8 @@ func main() {
 	}
 }
 ```
+
+Second approach:
 
 ![](https://i.imgur.com/d3NzTwQ.png)
 
@@ -308,15 +312,15 @@ func main() {
 }
 ```
 
-I think of this as if the readers/writers are on an abacus, free to move, but once a reader passes through the io.Copy function it needs to become a writer, and vice versa. If you find youself in a situation where you don't know whether an intermediate modification step should be a reader or a writer, I would err towards a reader. Lets say you have a reader which filters out the header of a file, which we know ahead of time is 100 bytes long. In a single call to Read, our reader can skip the first 100 bytes, then write to the transfer buffer. Conversely if we were to try and move this reader to the other side of the abacus to become a writer, we would need to instead receive the first 100 bytes (in however many calls to the Write method that takes) and pretend that we're writing them but actually write nothing at all. That's far more awkward than using a reader.
+I think of this as if the readers/writers are on an abacus, free to move, but once a reader passes through the io.Copy function it needs to become a writer, and vice versa. If you find yourself in a situation where you don't know whether an intermediate modification step should be a reader or a writer, I would err towards a reader. Let's say you have a reader which filters out the header of a file, which we know ahead of time is 100 bytes long. In a single call to Read, our reader can skip the first 100 bytes, then write to the transfer buffer. Conversely if we were to try and move this reader to the other side of the abacus to become a writer, we would need to instead receive the first 100 bytes (in however many calls to the Write method that takes) and pretend that we're writing them but actually write nothing at all. That's far more awkward than using a reader.
 
 If there isn't a single path for data to flow, for example when multiplexing and demultiplexing, readers and writers will not be interchangeable and the abacus model breaks down, but I think it's valid otherwise.
 
 ## io.Pipe
 
-With the above section in mind, given that readers and writers are often interchangeable, sometimes we get into an awkward situation where one function takes a reader, another function takes a writer, and unlike in the case of io.Copy, we need to write before we read. This is where io.Pipes come in. Unlike io.Copy, whose job is to send data from a reader to a writer, the job of a pipe is send data from a writer to a reader.
+With the above section in mind, given that readers and writers are often interchangeable, sometimes we get into an awkward situation where one function takes a reader, another function takes a writer, and unlike in the case of io.Copy, we need to write before we read. This is where io.Pipe come in. Unlike io.Copy, whose job is to send data from a reader to a writer, the job of a pipe is send data from a writer to a reader.
 
-Say we only had UpcaseWriter available (no UpcaseReader) to us and we have another function, EncryptReader which wraps an io.Reader and encrypts information. We want to upcase our text and then encrypt it, but using the io.Copy approach, we need all readers to appear before writers in the process. It makes no sense to encrypt our plaintext and then upcase the encrypted data, so this won't work. Let's fix this this pipes.
+Say we only had UpcaseWriter available to us (no UpcaseReader) and we have another function, EncryptReader which wraps an io.Reader and encrypts information. We want to upcase our text and then encrypt it, but using the io.Copy approach, we need all readers to appear before writers in the process. It makes no sense to encrypt our plaintext and then upcase the encrypted data, so this won't work. Let's fix this with pipes.
 
 ```go
 package augment
