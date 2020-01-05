@@ -320,7 +320,7 @@ If there isn't a single path for data to flow, for example when multiplexing and
 
 ## io.Pipe
 
-With the above section in mind, given that readers and writers are often interchangeable, sometimes we get into an awkward situation where one function takes a reader, another function takes a writer, and unlike in the case of io.Copy, we need to write before we read. This is where io.Pipe come in. Unlike io.Copy, whose job is to send data from a reader to a writer, the job of a pipe is send data from a writer to a reader.
+With the above section in mind, given that readers and writers are often interchangeable, sometimes we get into an awkward situation where one function takes a reader, another function takes a writer, and unlike in the case of io.Copy, we need to write before we read. This is where io.Pipe comes in. Unlike io.Copy, whose job is to send data from a reader to a writer, the job of a pipe is to make it possible to send data from a writer to a reader (typically enlisting the help of io.Copy).
 
 Say we only had UpcaseWriter available to us (no UpcaseReader) and we have another function, EncryptReader which wraps an io.Reader and encrypts information. We want to upcase our text and then encrypt it, but using the io.Copy approach, we need all readers to appear before writers in the process. It makes no sense to encrypt our plaintext and then upcase the encrypted data, so this won't work. Let's fix this with pipes.
 
@@ -434,6 +434,64 @@ func main() {
 ```
 
 Hard to read, but this is really just the same structure as our io.Pipe example but with io.TeeReader added in to additionally write the upcased text to the terminal.
+
+## Helpers
+
+### bufio.Scanner
+
+```go
+func main() {
+	originalReader := strings.NewReader("the internet\nis a strange\nplace")
+
+	scanner := bufio.NewScanner(originalReader)
+	scanner.Split(bufio.ScanWords)
+	for scanner.Scan() {
+		token := scanner.Text()
+		fmt.Println(token)
+	}
+}
+```
+
+Here we're defining a scanner with our reader, and telling it to split on words (the default is lines). Then with each word we get the text (you can also get `scanner.Bytes()` and print it to stdout.
+
+### io.WriteString
+
+```go
+func main() {
+	n, err := io.WriteString(os.Stdout, "test\n")
+	fmt.Printf("%d bytes written\n", n)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+```
+
+## Files
+
+Some of these examples have touched on files. There are some helper functions for reading/writing files:
+
+### ioutil.ReadFile
+
+```go
+func main() {
+	bytes, err := ioutil.ReadFile("file")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(bytes)
+}
+```
+
+### ioutil.WriteFile
+
+```go
+func main() {
+	err := ioutil.WriteFile("file", []byte("test"), 0644)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+```
 
 ## Thanks For Reading!
 
