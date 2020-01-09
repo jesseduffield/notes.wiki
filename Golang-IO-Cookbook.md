@@ -69,24 +69,25 @@ Okay onto the examples!
 ```go
 func main() {
 	reader := strings.NewReader("this is the stuff I'm reading")
-	result := []byte{}
+	var result []byte
 	buf := make([]byte, 4)
 	for {
 		n, err := reader.Read(buf)
+		result = append(result, buf[:n]...)
 		if err != nil {
 			if err == io.EOF {
-				result = append(result, buf[:n]...)
 				break
 			}
 			log.Fatal(err)
 		}
-		result = append(result, buf[:n]...)
 	}
 	fmt.Println(string(result))
 }
 ```
 
 Here I'm making my transfer buffer (with a size of 4 bytes) and doing a continuous loop, where in each iteration I call the Read method on the reader, and use the first return value to see how many bytes have been written to my buffer, then I append those bytes onto my result. In the event of an EOF error I write the remaining bytes to my result and then break out of the loop.
+
+It's important to note that even when there is a genuine (non-EOF) error, we still want to append what was written to our result. Another important thing to note is that a return of (0, nil) does not mean there's nothing more to read. It may just be that our reader is waiting for its underlying source to return some more data.
 
 ## Implementing io.Reader
 
